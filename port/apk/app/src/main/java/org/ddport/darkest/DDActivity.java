@@ -2405,6 +2405,7 @@ public class DDActivity extends Activity implements SurfaceHolder.Callback {
                     title = fallbackTitles.get(i);
                 try {
                     json.put("Title", title);
+                    json.remove("Language");   // as JSON the game hides a mod that carries one
                     if (!json.has("ModDataPath"))   // required by the game, though not used
                         json.put("ModDataPath", "");
                     Files.write(project.toPath(), json.toString(1).getBytes(StandardCharsets.UTF_8));
@@ -2653,10 +2654,16 @@ public class DDActivity extends Activity implements SurfaceHolder.Callback {
         }
     }
 
-    /** A mod's title as a folder name: letters, digits and a few signs kept, others as _, at most 48 long. */
+    /**
+     * A mod's title as a folder name: letters, digits and a few signs kept, others as _, at most 48
+     * long. A title that lost characters (a Chinese one, say) gets a hash of the whole title after
+     * it, so two such titles of one length do not share a folder and replace each other on import.
+     */
     private static String folderName(String title) {
         // no ".": the game names a curio's sprite by its path cut at the last "." twice (see patchModLoader)
         String name = title.replaceAll("[^A-Za-z0-9 _()-]", "_");
+        if (!name.equals(title))
+            name += "-" + Long.toHexString(title.hashCode() & 0xffffffffL);
         if (name.length() > 48)   // the game keeps paths under mods/ in 256 characters
             name = name.substring(0, 48);
         name = name.trim();
