@@ -21,14 +21,15 @@ jobs:
           if (-not $sdk) { $sdk = "C:\Android\android-sdk" }
           echo "ANDROID_SDK=$sdk" >> $env:GITHUB_ENV
           & "$sdk\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-35" "build-tools;35.0.0" "ndk;27.1.12297006" "cmake;3.22.1" "cmake;4.1.2"
-      - name: Generate test signing key
+      - name: Restore signing key
         shell: bash
+        env:
+          DD_KEYSTORE_BASE64: ${{ secrets.DD_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass android -keypass android \
-            -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Darkest Dungeon Porter test"
-          echo "DD_KEYSTORE=$RUNNER_TEMP/test.keystore" >> "$GITHUB_ENV"
+          echo "$DD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/fork.keystore"
+          echo "DD_KEYSTORE=$RUNNER_TEMP/fork.keystore" >> "$GITHUB_ENV"
           echo "DD_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
-          echo "DD_KEY_ALIAS=test" >> "$GITHUB_ENV"
+          echo "DD_KEY_ALIAS=fork" >> "$GITHUB_ENV"
           echo "DD_KEY_PASSWORD=android" >> "$GITHUB_ENV"
       - name: Bump version for the fork build
         shell: bash
