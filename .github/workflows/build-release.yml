@@ -26,7 +26,7 @@ jobs:
         env:
           DD_KEYSTORE_BASE64: ${{ secrets.DD_KEYSTORE_BASE64 }}
         run: |
-          echo "$DD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/fork.keystore"
+          echo "$DD_KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/fork.keystore"
           echo "DD_KEYSTORE=$RUNNER_TEMP/fork.keystore" >> "$GITHUB_ENV"
           echo "DD_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
           echo "DD_KEY_ALIAS=fork" >> "$GITHUB_ENV"
